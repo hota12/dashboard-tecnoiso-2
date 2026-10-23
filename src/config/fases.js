@@ -32,7 +32,8 @@ const byId = Object.fromEntries(FASE_STAGES.map(s => [s.id, s]))
 const RULES = [
   [/DESQUALIFIC/,                                     'desqualificado'],
   [/REPROVAD|PERDID|RECUSAD|CANCELAD|SEM INTERESSE/,  'reprovado'],
-  [/FATURAD|VENDA|VENDIDO|GANH|FECHAD/,               'faturado'],
+  // Ganho é só "ORÇAMENTO FATURADO" — termos como VENDA ou FECHADO não bastam
+  [/FATURAD/,                                         'faturado'],
   [/APROVAD/,                                         'aprovado'],
   [/FOLLOW ?UP/,                                      'followup'],
   [/REATIVAC/,                                        'reativacao'],

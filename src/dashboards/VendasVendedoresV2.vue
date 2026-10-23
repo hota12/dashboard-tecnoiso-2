@@ -681,7 +681,7 @@ import {
 } from 'chart.js'
 import { FunnelController, TrapezoidElement } from 'chartjs-chart-funnel'
 import ChartDataLabels from 'chartjs-plugin-datalabels'
-import { agruparPorFase, isFaseAberta, isFasePerdida, faseTint, FASE_DESCONHECIDA } from '@/config/fases'
+import { agruparPorFase, isFaseAberta, isFaseGanha, isFasePerdida, faseTint, FASE_DESCONHECIDA } from '@/config/fases'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, ArcElement, Filler, Tooltip, Legend, FunnelController, TrapezoidElement)
 
@@ -897,10 +897,10 @@ const andamentoDetalhe = computed(() =>
 // do fim do período. Por isso a conta é feita dentro da própria lista e não
 // cruzando com os outros KPIs da tela.
 
-// Regra do negócio: se não está reprovado, conta como faturado. Uso o helper de
-// fases em vez de comparar com a string 'REPROVADO' para que variações do CRM
-// ("DESQUALIFICADO", "PERDIDO") também caiam no lado da perda.
-const foiFaturado = l => !isFasePerdida(l.faseAtual)
+// Regra do negócio: só conta como faturado quem está em "ORÇAMENTO FATURADO".
+// Negócios ainda em aberto (orçamento, follow-up, aprovado) ficam de fora do
+// numerador, mas continuam no denominador da safra.
+const foiFaturado = l => isFaseGanha(l.faseAtual)
 
 function montaTaxa(total, parte) {
   return { total, parte, pct: total > 0 ? (parte / total) * 100 : null }
