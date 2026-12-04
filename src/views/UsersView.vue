@@ -135,17 +135,17 @@
           </div>
 
           <form @submit.prevent="saveUser">
-            <!-- Toggle Goalfy -->
-            <div class="goalfy-toggle-container">
-              <div class="goalfy-toggle-info">
+            <!-- Toggle Fluo -->
+            <div class="fluo-toggle-container">
+              <div class="fluo-toggle-info">
                 <i class="bi bi-box-arrow-in-down-right" style="color:var(--color-btn-bg);font-size:18px;"></i>
                 <div>
-                  <p class="font-semibold" style="font-size:13px">Importar dados da Goalfy</p>
+                  <p class="font-semibold" style="font-size:13px">Importar dados da Fluo</p>
                   <p class="text-xs text-muted">Preenche o nome e associa o ID de referência automaticamente</p>
                 </div>
               </div>
               <label class="switch">
-                <input type="checkbox" v-model="useGoalfy">
+                <input type="checkbox" v-model="useFluo">
                 <span class="slider round"></span>
               </label>
             </div>
@@ -153,10 +153,10 @@
             <div class="form-grid">
               <div class="form-group" style="position: relative;">
                 <label class="form-label">Nome completo *</label>
-                <input v-model="form.name" type="text" class="form-input" :placeholder="useGoalfy ? 'Busque um usuário Goalfy...' : 'Nome do usuário'" required @focus="showGoalfyDropdown = true" @blur="hideGoalfyDropdown" />
+                <input v-model="form.name" type="text" class="form-input" :placeholder="useFluo ? 'Busque um usuário da Fluo...' : 'Nome do usuário'" required @focus="showFluoDropdown = true" @blur="hideFluoDropdown" />
                 
-                <div v-if="useGoalfy && showGoalfyDropdown && goalfyUsersFiltered.length" class="autocomplete-dropdown">
-                  <div v-for="gu in goalfyUsersFiltered" :key="gu.id" class="autocomplete-item" @mousedown="selectGoalfyUser(gu)">
+                <div v-if="useFluo && showFluoDropdown && fluoUsersFiltered.length" class="autocomplete-dropdown">
+                  <div v-for="gu in fluoUsersFiltered" :key="gu.id" class="autocomplete-item" @mousedown="selectFluoUser(gu)">
                     {{ gu.name }}
                   </div>
                 </div>
@@ -352,52 +352,52 @@ const modal = reactive({ show: false, editing: null, error: '' })
 const form = ref({ name: '', userName: '', password: '', role: '', referenceId: '' })
 const showPwd = ref(false)
 const saving = ref(false)
-const useGoalfy = ref(false)
+const useFluo = ref(false)
 
 function openCreate() {
   modal.editing = null; modal.error = ''; modal.show = true
   form.value = { name: '', userName: '', password: '', role: '', referenceId: '' }
   showPwd.value = false
-  useGoalfy.value = false
+  useFluo.value = false
 }
 function openEdit(user) {
   modal.editing = user; modal.error = ''; modal.show = true
   form.value = { name: user.name, userName: user.userName, password: '', role: user.roles, referenceId: user.referenceId || '' }
-  useGoalfy.value = false
+  useFluo.value = false
 }
-function closeModal() { modal.show = false; modal.editing = null; showGoalfyDropdown.value = false }
+function closeModal() { modal.show = false; modal.editing = null; showFluoDropdown.value = false }
 
-// ---- Autocomplete Goalfy Users ----
-const goalfyUsers = ref([])
-const showGoalfyDropdown = ref(false)
+// ---- Autocomplete Fluo Users ----
+const fluoUsers = ref([])
+const showFluoDropdown = ref(false)
 
-async function fetchGoalfyUsers() {
+async function fetchFluoUsers() {
   try {
-    const res = await api.get('/goalfy/users')
+    const res = await api.get('/fluo/users')
     if (Array.isArray(res.data)) {
-      goalfyUsers.value = res.data
+      fluoUsers.value = res.data
     } else if (res.data && Array.isArray(res.data.users)) {
-      goalfyUsers.value = res.data.users
+      fluoUsers.value = res.data.users
     }
   } catch (err) {
-    console.error('Erro ao buscar usuários do Goalfy', err)
+    console.error('Erro ao buscar usuários da Fluo', err)
   }
 }
 
-const goalfyUsersFiltered = computed(() => {
-  if (!form.value.name) return goalfyUsers.value.slice(0, 8)
+const fluoUsersFiltered = computed(() => {
+  if (!form.value.name) return fluoUsers.value.slice(0, 8)
   const q = form.value.name.toLowerCase()
-  return goalfyUsers.value.filter(u => u.name.toLowerCase().includes(q)).slice(0, 8)
+  return fluoUsers.value.filter(u => u.name.toLowerCase().includes(q)).slice(0, 8)
 })
 
-function hideGoalfyDropdown() {
-  setTimeout(() => { showGoalfyDropdown.value = false }, 150)
+function hideFluoDropdown() {
+  setTimeout(() => { showFluoDropdown.value = false }, 150)
 }
 
-function selectGoalfyUser(u) {
+function selectFluoUser(u) {
   form.value.name = u.name
   form.value.referenceId = u.id
-  showGoalfyDropdown.value = false
+  showFluoDropdown.value = false
 }
 
 async function saveUser() {
@@ -447,7 +447,7 @@ async function doDelete() {
 
 onMounted(() => {
   usersStore.fetchUsers()
-  fetchGoalfyUsers()
+  fetchFluoUsers()
 })
 </script>
 
@@ -502,7 +502,7 @@ onMounted(() => {
 .pwd-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--color-placeholder); display: flex; align-items: center; padding: 4px; border-radius: var(--radius-sm); transition: color var(--transition-fast); }
 .pwd-toggle:hover { color: var(--color-text); }
 
-/* Autocomplete Goalfy */
+/* Autocomplete Fluo */
 .autocomplete-dropdown {
   position: absolute;
   top: calc(100% + 4px);
@@ -528,15 +528,15 @@ onMounted(() => {
   color: var(--color-btn-bg);
 }
 
-/* Toggle Switch / Goalfy */
-.goalfy-toggle-container {
+/* Toggle Switch / Fluo */
+.fluo-toggle-container {
   display: flex; align-items: center; justify-content: space-between;
   background: rgba(216,139,73,0.06);
   border: 1px solid rgba(216,139,73,0.15);
   padding: 12px 16px; border-radius: var(--radius-md);
   margin-bottom: 16px;
 }
-.goalfy-toggle-info { display: flex; align-items: center; gap: 12px; }
+.fluo-toggle-info { display: flex; align-items: center; gap: 12px; }
 
 .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; }
