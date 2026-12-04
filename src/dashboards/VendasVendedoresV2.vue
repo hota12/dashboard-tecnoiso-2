@@ -67,25 +67,6 @@
           </button>
         </div>
 
-        <!-- Em Contato -->
-        <div class="kpi-card">
-          <div class="kpi-icon" style="background:rgba(38,198,218,0.12);color:#26c6da">
-            <i class="bi bi-chat-dots-fill"></i>
-          </div>
-          <div class="kpi-body">
-            <span class="kpi-label kpi-label-flex">
-              Em Contato
-              <span class="tooltip-icon" data-tooltip="Orçamentos que entraram na fase de contato pela primeira vez dentro do período">
-                <i class="bi bi-info-circle"></i>
-              </span>
-            </span>
-            <span class="kpi-value">{{ kpis.contatos }}</span>
-          </div>
-          <button class="kpi-detail-btn" @click="openModal('contatos')" data-tooltip="Ver detalhes">
-            <i class="bi bi-table"></i>
-          </button>
-        </div>
-
         <!-- Orçamentos Aprovados -->
         <div class="kpi-card">
           <div class="kpi-icon" style="background:rgba(38,166,154,0.12);color:#26a69a">
@@ -1666,7 +1647,7 @@ function exportToExcel() {
 /* ── KPIs ─────────────────────────────────────────────────── */
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 @media (max-width: 1100px) { .kpi-row { grid-template-columns: repeat(3, 1fr); } }
