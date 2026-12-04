@@ -60,8 +60,17 @@ export const useDashboardStore = defineStore('dashboard', {
       this.error = null
       try {
         const response = await api.get(`dashboard?id=${id}`)
-        this.currentDashboard = response.data
-        return response.data
+        // O webhook responde 200 com corpo vazio quando a consulta não acha o
+        // dashboard para o usuário logado. Sem essa checagem a tela fica em
+        // branco e nenhuma fonte é buscada.
+        const dashboard = Array.isArray(response.data) ? response.data[0] : response.data
+        if (!dashboard || typeof dashboard !== 'object' || !dashboard.id) {
+          this.currentDashboard = null
+          this.error = 'Dashboard não encontrado ou sem permissão de acesso para este usuário'
+          return null
+        }
+        this.currentDashboard = dashboard
+        return dashboard
       } catch (err) {
         this.error = err.response?.data?.message || 'Erro ao carregar dashboard'
         return null
