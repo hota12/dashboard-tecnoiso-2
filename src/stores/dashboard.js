@@ -125,6 +125,13 @@ export const useDashboardStore = defineStore('dashboard', {
       let startDate, endDate, compareStart, compareEnd
 
       switch (preset) {
+        case 'today':
+          startDate = new Date(today)
+          endDate = new Date(today)
+          compareStart = new Date(today)
+          compareStart.setDate(today.getDate() - 1)
+          compareEnd = new Date(compareStart)
+          break
         case 'currentMonth':
           startDate = new Date(year, month, 1)
           endDate = new Date(year, month + 1, 0)
@@ -165,7 +172,10 @@ export const useDashboardStore = defineStore('dashboard', {
           return
       }
 
-      const fmt = (d) => d.toISOString().split('T')[0]
+      // Data no fuso do navegador: toISOString() converte para UTC e, depois
+      // das 21h no Brasil, já devolve o dia seguinte
+      const fmt = (d) =>
+        `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
       this.filters = {
         startDate: fmt(startDate),
         endDate: fmt(endDate),

@@ -577,9 +577,11 @@ function formatDateLabel(iso) {
 
 function allDaysInRange(startIso, endIso) {
   const days = []
-  const cursor = new Date(startIso)
-  cursor.setHours(0, 0, 0, 0)
-  const end = new Date(endIso)
+  // 'AAAA-MM-DD' lido como data local: new Date('2026-12-01') é meia-noite
+  // UTC, que no Brasil ainda é o dia anterior e desloca o eixo um dia
+  const local = iso => { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d) }
+  const cursor = local(startIso)
+  const end = local(endIso)
   end.setHours(23, 59, 59, 999)
   while (cursor <= end) {
     days.push(cursor.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }))
