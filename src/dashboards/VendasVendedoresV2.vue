@@ -5,7 +5,7 @@
     <template v-if="loading">
       <div class="skeleton selector-skeleton"></div>
       <div class="kpi-row">
-        <div class="skeleton kpi-skeleton" v-for="i in 7" :key="i"></div>
+        <div class="skeleton kpi-skeleton" v-for="i in 8" :key="i"></div>
       </div>
     </template>
 
@@ -54,7 +54,7 @@
             <i class="bi bi-briefcase-fill"></i>
           </div>
           <div class="kpi-body">
-            <span class="kpi-label">Novos Orçamentos</span>
+            <span class="kpi-label" title="Orçamentos com número, pela data do orçamento na Fluo (sem contas internas e sem repetir número)">Novos Orçamentos</span>
             <div style="display: flex; align-items: center; gap: 8px;">
               <span class="kpi-value">{{ kpis.novos }}</span>
               <span v-if="kpis.valorNovos > 0" class="badge-pill" style="background:rgba(30,136,229,0.12);color:#42a5f5;font-size:10px;padding:2px 6px;" title="Valor total em novos orçamentos">
@@ -75,7 +75,7 @@
           <div class="kpi-body">
             <span class="kpi-label kpi-label-flex">
               Orçamentos Aprovados
-              <span class="tooltip-icon" data-tooltip="Orçamentos que entraram na fase de orçamento aprovado pela primeira vez dentro do período">
+              <span class="tooltip-icon" data-tooltip="Pela data de aprovação da Fluo (campo dataaprovado). Só orçamentos com número, sem contas internas e sem repetir número. Sem a data, o negócio fica em Sem data">
                 <i class="bi bi-info-circle"></i>
               </span>
             </span>
@@ -97,8 +97,18 @@
             <i class="bi bi-trophy-fill"></i>
           </div>
           <div class="kpi-body">
-            <span class="kpi-label">Orçamentos Faturados</span>
-            <span class="kpi-value">{{ kpis.ganhos }}</span>
+            <span class="kpi-label kpi-label-flex">
+              Orçamentos Faturados
+              <span class="tooltip-icon" data-tooltip="Pela data de faturamento da Fluo (campo datafaturado), só na fase Orçamento Faturado. Sem a data, o negócio fica em Sem data">
+                <i class="bi bi-info-circle"></i>
+              </span>
+            </span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="kpi-value">{{ kpis.ganhos }}</span>
+              <span v-if="kpis.valorTotal > 0" class="badge-pill" style="background:rgba(67,160,71,0.12);color:#66bb6a;font-size:10px;padding:2px 6px;" title="Valor total faturado">
+                {{ formatCurrency(kpis.valorTotal) }}
+              </span>
+            </div>
           </div>
           <button class="kpi-detail-btn" @click="openModal('ganhos')" data-tooltip="Ver detalhes">
             <i class="bi bi-table"></i>
@@ -111,8 +121,18 @@
             <i class="bi bi-x-circle-fill"></i>
           </div>
           <div class="kpi-body">
-            <span class="kpi-label">Orçamentos Reprovados</span>
-            <span class="kpi-value">{{ kpis.perdidos }}</span>
+            <span class="kpi-label kpi-label-flex">
+              Orçamentos Reprovados
+              <span class="tooltip-icon" data-tooltip="Pela data de reprovação da Fluo (campo datareprovado), só na fase Reprovado. Sem a data, o negócio fica em Sem data">
+                <i class="bi bi-info-circle"></i>
+              </span>
+            </span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="kpi-value">{{ kpis.perdidos }}</span>
+              <span v-if="kpis.valorPerdidos > 0" class="badge-pill" style="background:rgba(229,57,53,0.12);color:#ef5350;font-size:10px;padding:2px 6px;" title="Valor total em orçamentos reprovados">
+                {{ formatCurrency(kpis.valorPerdidos) }}
+              </span>
+            </div>
           </div>
           <button class="kpi-detail-btn" @click="openModal('perdidos')" data-tooltip="Ver detalhes">
             <i class="bi bi-table"></i>
@@ -155,6 +175,52 @@
             </span>
             <span class="kpi-value">{{ kpis.tempoMedioAprovacao }}</span>
           </div>
+        </div>
+
+        <!-- Conversão (valor), igual ao totem -->
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:rgba(0,150,136,0.12);color:#009688">
+            <i class="bi bi-percent"></i>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label kpi-label-flex">
+              Conversão (valor)
+              <span class="tooltip-icon" data-tooltip="Valor aprovado ÷ (valor aprovado + valor reprovado) no período, a mesma conta do totem">
+                <i class="bi bi-info-circle"></i>
+              </span>
+            </span>
+            <span class="kpi-value">{{ kpis.conversaoValor }}</span>
+          </div>
+          <button class="kpi-detail-btn" @click="openModal('conversao')" data-tooltip="Ver por vendedor">
+            <i class="bi bi-table"></i>
+          </button>
+        </div>
+
+        <!-- Sem data: negócios fora dos indicadores por falta do campo de data -->
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:rgba(120,144,156,0.15);color:#78909c">
+            <i class="bi bi-calendar-x"></i>
+          </div>
+          <div class="kpi-body">
+            <span class="kpi-label kpi-label-flex">
+              Sem data
+              <span class="tooltip-icon" data-tooltip="Negócios com número, criados ou finalizados no período, que ficaram fora de um indicador porque o campo de data da Fluo está vazio">
+                <i class="bi bi-info-circle"></i>
+              </span>
+            </span>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+              <span class="kpi-value">{{ semDataResumo.total }}</span>
+              <span
+                v-for="p in semDataResumo.partes"
+                :key="p.indicador"
+                class="badge-pill"
+                style="background:rgba(120,144,156,0.15);color:#78909c;font-size:10px;padding:2px 6px;"
+              >{{ p.rotulo }}: {{ p.qtd }}</span>
+            </div>
+          </div>
+          <button class="kpi-detail-btn" @click="openModal('semData')" data-tooltip="Ver detalhes">
+            <i class="bi bi-table"></i>
+          </button>
         </div>
 
       </div>
@@ -606,7 +672,7 @@
                 <tr v-if="!modalFiltered.length">
                   <td :colspan="modal.columns.length" class="table-empty">Nenhum registro encontrado</td>
                 </tr>
-                <tr v-for="row in modalFiltered" :key="row.identificador">
+                <tr v-for="(row, i) in modalFiltered" :key="`${row.identificador ?? row.responsavel}|${row.indicador ?? ''}|${i}`">
                   <td v-for="col in modal.columns" :key="col.key">
                     <template v-if="col.key === 'utmSource'">
                       <span class="source-tag">{{ formatSource(row.utmSource) }}</span>
@@ -770,6 +836,10 @@ const allData = computed(() => ({
   txNovosOrcamentoAprovado:      raw.value?.txNovosOrcamentoAprovado      ?? [],
   txOrcamentoAprovadoFaturados:  raw.value?.txOrcamentoAprovadoFaturados  ?? [],
   txOrcamentoAprovadoReprovados: raw.value?.txOrcamentoAprovadoReprovados ?? [],
+
+  // Negócios que ficaram fora de algum indicador porque o campo de data da
+  // Fluo está vazio (um item por indicador afetado)
+  semData: raw.value?.semData ?? [],
 }))
 
 // ─── Lista de vendedores únicos ────────────────────────────────
@@ -806,6 +876,7 @@ const filtered = computed(() => {
     txNovosOrcamentoAprovado:      porVendedor(allData.value.txNovosOrcamentoAprovado, v),
     txOrcamentoAprovadoFaturados:  porVendedor(allData.value.txOrcamentoAprovadoFaturados, v),
     txOrcamentoAprovadoReprovados: porVendedor(allData.value.txOrcamentoAprovadoReprovados, v),
+    semData:                       porVendedor(allData.value.semData, v),
   }
 })
 
@@ -838,6 +909,7 @@ const kpis = computed(() => {
   const valorNovos     = novosNegocios.reduce((s, l) => s + pickValor(l), 0)
   const valorAndamento = negociosAndamento.reduce((s, l) => s + pickValor(l), 0)
   const valorAprovados = novosOrcamentosAprovados.reduce((s, l) => s + l._valor, 0)
+  const valorPerdidos  = negociosPerdidos.reduce((s, l) => s + (Number(l.valorOrcamento) || 0), 0)
 
   // Só entram na média os negócios com as duas datas coerentes
   const diasAprovacao = novosOrcamentosAprovados
@@ -857,12 +929,57 @@ const kpis = computed(() => {
     contatos:  novosContatos.length,
     aprovados: novosOrcamentosAprovados.length,
     valorAprovados,
+    valorPerdidos,
+    conversaoValor: formatPct(taxaConversaoValor(valorAprovados, valorPerdidos)),
     tempoMedioAprovacao: formatDias(
       diasAprovacao.length
         ? diasAprovacao.reduce((s, d) => s + d, 0) / diasAprovacao.length
         : null
     ),
   }
+})
+
+// Conversão em valor, a mesma conta do totem: aprovado ÷ (aprovado + reprovado),
+// em porcentagem
+function taxaConversaoValor(aprovado, perdido) {
+  const base = aprovado + perdido
+  return base > 0 ? (aprovado / base) * 100 : null
+}
+
+// Conversão por vendedor (tabela do botão do card)
+const conversaoPorVendedor = computed(() => {
+  const mapa = {}
+  const linha = nome => (mapa[nome] ??= { responsavel: nome, qtdAprovados: 0, valorAprovado: 0, qtdReprovados: 0, valorReprovado: 0 })
+  allData.value.novosOrcamentosAprovados.forEach(l => {
+    const r = linha(l.responsavel || 'Sem vendedor'); r.qtdAprovados++; r.valorAprovado += l._valor
+  })
+  allData.value.negociosPerdidos.forEach(l => {
+    const r = linha(l.responsavel || 'Sem vendedor'); r.qtdReprovados++; r.valorReprovado += Number(l.valorOrcamento) || 0
+  })
+  return Object.values(mapa)
+    .map(r => ({ ...r, conversao: formatPct(taxaConversaoValor(r.valorAprovado, r.valorReprovado)) }))
+    .sort((a, b) => b.valorAprovado - a.valorAprovado)
+})
+
+// Resumo do card "Sem data"
+const SEM_DATA_ROTULOS = { novos: 'Novos', aprovados: 'Aprovados', faturados: 'Faturados', perdidos: 'Reprovados' }
+const SEM_DATA_CAMPOS = {
+  primeiraVezOrcamento: 'dataorcamento',
+  primeiraVezOrcamentoAprovado: 'dataaprovado',
+  dataFaturadoCampo: 'datafaturado',
+  dataReprovadoCampo: 'datareprovado',
+}
+const semDataLista = computed(() => (filtered.value.semData ?? []).map(l => ({
+  ...l,
+  indicadorRotulo: SEM_DATA_ROTULOS[l.indicador] ?? l.indicador,
+  campoFluo: SEM_DATA_CAMPOS[l.campoVazio] ?? l.campoVazio,
+})))
+const semDataResumo = computed(() => {
+  const lista = semDataLista.value
+  const partes = Object.keys(SEM_DATA_ROTULOS)
+    .map(k => ({ indicador: k, rotulo: SEM_DATA_ROTULOS[k], qtd: lista.filter(l => l.indicador === k).length }))
+    .filter(p => p.qtd > 0)
+  return { total: lista.length, partes }
 })
 
 // Detalhamento dos negócios em aberto por fase — monta um card por fase que
@@ -1428,23 +1545,26 @@ const COLS = {
     { key: 'utmSource',    label: 'Fonte' },
     { key: 'utmCampaing',  label: 'Campanha' },
     { key: 'faseAtual',    label: 'Fase' },
+    { key: 'numeroPedido', label: 'Nº Orçamento' },
     { key: 'valorOrcamento', label: 'Valor Orç.', isCurrency: true },
-    { key: 'dataProposta', label: 'Data Proposta', isDate: true },
+    { key: 'primeiraVezOrcamento', label: 'Data do Orçamento', isDate: true },
     { key: 'criadoEm',    label: 'Criado em', isDate: true },
   ],
   ganhos: [
     { key: 'responsavel',  label: 'Vendedor' },
     { key: 'nomeLead',     label: 'Lead' },
     { key: 'utmSource',    label: 'Fonte' },
-    { key: 'numeroPedido', label: 'Nº Pedido' },
+    { key: 'numeroPedido', label: 'Nº Orçamento' },
     { key: 'valorPedido',  label: 'Valor', isCurrency: true },
-    { key: 'dataVenda',   label: 'Data Venda', isDate: true },
+    { key: 'dataVenda',   label: 'Data Faturado', isDate: true },
   ],
   perdidos: [
     { key: 'responsavel',  label: 'Vendedor' },
-    { key: 'utmSource',    label: 'Fonte' },
+    { key: 'nomeLead',     label: 'Lead' },
+    { key: 'numeroPedido', label: 'Nº Orçamento' },
     { key: 'motivoPerdido', label: 'Motivo' },
-    { key: 'cidade',       label: 'Cidade' },
+    { key: 'valorOrcamento', label: 'Valor Orç.', isCurrency: true },
+    { key: 'dataReprovado', label: 'Data Reprovado', isDate: true },
     { key: 'criadoEm',    label: 'Criado em', isDate: true },
     { key: 'finalizadoEm', label: 'Finalizado em', isDate: true },
   ],
@@ -1469,12 +1589,31 @@ const COLS = {
   aprovados: [
     { key: 'responsavel',   label: 'Vendedor' },
     { key: 'nomeLead',      label: 'Lead' },
-    { key: 'utmSource',     label: 'Fonte' },
-    { key: 'utmCampaing',   label: 'Campanha' },
+    { key: 'numeroPedido',  label: 'Nº Orçamento' },
+    { key: 'faseAtual',     label: 'Fase' },
     { key: '_valor',        label: 'Valor Orç.', isCurrency: true },
+    { key: '_dataFase',     label: 'Data Aprovado', isDate: true },
     { key: 'criadoEm',      label: 'Criado em', isDate: true },
-    { key: '_dataFase',     label: 'Aprovado em', isDate: true },
     { key: '_diasAteFase',  label: 'Dias até aprovar', isNumber: true },
+  ],
+  conversao: [
+    { key: 'responsavel',    label: 'Vendedor' },
+    { key: 'qtdAprovados',   label: 'Aprovados', isNumber: true },
+    { key: 'valorAprovado',  label: 'Valor aprovado', isCurrency: true },
+    { key: 'qtdReprovados',  label: 'Reprovados', isNumber: true },
+    { key: 'valorReprovado', label: 'Valor reprovado', isCurrency: true },
+    { key: 'conversao',      label: 'Conversão (valor)' },
+  ],
+  semData: [
+    { key: 'indicadorRotulo', label: 'Fora de' },
+    { key: 'campoFluo',       label: 'Campo vazio na Fluo' },
+    { key: 'numeroPedido',    label: 'Nº Orçamento' },
+    { key: 'nomeLead',        label: 'Lead' },
+    { key: 'responsavel',     label: 'Vendedor' },
+    { key: 'faseAtual',       label: 'Fase' },
+    { key: 'valorOrcamento',  label: 'Valor Orç.', isCurrency: true },
+    { key: 'criadoEm',        label: 'Criado em', isDate: true },
+    { key: 'finalizadoEm',    label: 'Finalizado em', isDate: true },
   ],
 }
 
@@ -1485,6 +1624,8 @@ const META = {
   andamento: { title: 'Orçamentos em Aberto', icon: 'bi bi-hourglass-split', iconStyle: 'background:rgba(255,167,38,0.12);color:#ffa726' },
   contatos:  { title: 'Em Contato',          icon: 'bi bi-chat-dots-fill', iconStyle: 'background:rgba(38,198,218,0.12);color:#26c6da' },
   aprovados: { title: 'Orçamentos Aprovados', icon: 'bi bi-check2-circle', iconStyle: 'background:rgba(38,166,154,0.12);color:#26a69a' },
+  conversao: { title: 'Conversão (valor) por vendedor', icon: 'bi bi-percent', iconStyle: 'background:rgba(0,150,136,0.12);color:#009688' },
+  semData:   { title: 'Sem data — fora dos indicadores', icon: 'bi bi-calendar-x', iconStyle: 'background:rgba(120,144,156,0.15);color:#78909c' },
 }
 
 const SOURCE_MAP = {
@@ -1510,7 +1651,9 @@ function openModal(type) {
   modal.icon      = meta.icon
   modal.iconStyle = meta.iconStyle
   modal.columns   = COLS[type]
-  modal.leads     = filtered.value[SOURCE_MAP[type]] ?? []
+  modal.leads     = type === 'conversao' ? conversaoPorVendedor.value
+    : type === 'semData' ? semDataLista.value
+    : (filtered.value[SOURCE_MAP[type]] ?? [])
   modal.search    = ''
   modal.filterResp = selectedVendedor.value
   modal.sortKey   = ''
