@@ -827,7 +827,10 @@ const allData = computed(() => ({
   // abaixo para que um vendedor que apareça apenas nela não suma dos filtros
   novasPropostas:    raw.value?.novasPropostas    ?? [],
   novosContatos:            normalizeEventoFase(raw.value?.novosContatos            ?? []),
-  novosOrcamentosAprovados: normalizeEventoFase(raw.value?.novosOrcamentosAprovados ?? []),
+  // Igual ao totem: aprovado que depois foi reprovado sai de "Aprovados"
+  // (fica só em Perdidos). Vale a fase atual do card.
+  novosOrcamentosAprovados: normalizeEventoFase(raw.value?.novosOrcamentosAprovados ?? [])
+    .filter(l => !isFasePerdida(l.faseAtual)),
 
   // Safras das taxas de conversão. O backend já recorta cada uma pelo período
   // filtrado, então aqui elas entram cruas — o único filtro aplicado depois é
