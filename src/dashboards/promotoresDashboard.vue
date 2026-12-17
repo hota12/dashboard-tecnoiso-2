@@ -273,8 +273,7 @@
 
 <script setup>
 import { ref, computed, nextTick } from 'vue'
-
-const FONT_KEY = 'https://domador-n8n-tecnoiso.2wdiso.easypanel.host/webhook/75a2d39c-fe4e-4a3c-980b-0b654bfdb7b7'
+import { PROMOTORES_FONT_KEY as FONT_KEY } from '@/config/promotores'
 
 const props = defineProps({
   fontsData:    { type: Object, default: () => ({}) },

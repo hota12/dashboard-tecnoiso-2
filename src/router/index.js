@@ -15,6 +15,14 @@ const routes = [
     meta: { requiresAuth: false },
   },
   {
+    // Link público do painel de Promotores: pede só a senha do painel, sem
+    // login nominal e sem menu. Não dá acesso a nenhuma outra rota.
+    path: '/p/promotores',
+    name: 'PromotoresPublico',
+    component: () => import('@/views/PublicPromotoresView.vue'),
+    meta: { requiresAuth: false },
+  },
+  {
     path: '/',
     component: () => import('@/layouts/AppLayout.vue'),
     meta: { requiresAuth: true },
