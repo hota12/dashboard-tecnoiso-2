@@ -62,6 +62,12 @@
         </div>
       </div>
       <div class="publico-acoes">
+        <label class="publico-mes">
+          <span>Mês</span>
+          <select v-model="mesSelecionado" class="form-input publico-mes-select" :disabled="carregando" @change="trocarMes">
+            <option v-for="m in meses" :key="m.chave" :value="m.chave">{{ m.nome }}</option>
+          </select>
+        </label>
         <span v-if="atualizadoEm" class="publico-atualizado">Atualizado às {{ atualizadoEm }}</span>
         <button class="btn btn-secondary btn-sm" :disabled="carregando" @click="carregar()">
           <i class="bi bi-arrow-clockwise"></i> Atualizar
@@ -89,7 +95,7 @@ import promotoresDashboard from '@/dashboards/promotoresDashboard.vue'
 import {
   PROMOTORES_FONT_KEY,
   PROMOTORES_PUBLICO_URL,
-  INICIO_ACUMULADO_PUBLICO,
+  PRIMEIRO_MES_PUBLICO,
 } from '@/config/promotores'
 
 // Página pública: não usa o login do painel nem o `api` com JWT. Um axios
@@ -114,18 +120,46 @@ const pad = (n) => String(n).padStart(2, '0')
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const br = (s) => s.split('-').reverse().join('/')
 
-// Mesmo período padrão do painel interno (mês atual), ou o acumulado do
-// programa a partir de INICIO_ACUMULADO_PUBLICO, quando definido.
+// Meses do programa: de PRIMEIRO_MES_PUBLICO até o mês atual (o mais recente
+// primeiro). Um mês novo entra sozinho na virada. Abre no mês atual.
+const chaveMes = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
+const nomeMes = (ano, mes) => {
+  const s = new Date(ano, mes - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+const meses = computed(() => {
+  const lista = []
+  let [ano, mes] = PRIMEIRO_MES_PUBLICO.split('-').map(Number)
+  const atual = chaveMes(new Date())
+  for (let i = 0; i < 120; i++) {
+    const chave = `${ano}-${pad(mes)}`
+    if (chave > atual) break
+    lista.unshift({ chave, nome: nomeMes(ano, mes) })
+    if (++mes > 12) { mes = 1; ano++ }
+  }
+  return lista
+})
+
+const mesSelecionado = ref(meses.value[0]?.chave ?? chaveMes(new Date()))
+
+// Sempre um mês inteiro: é o único período que o webhook público aceita
 const filtros = computed(() => {
-  const hoje = new Date()
-  const fimMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)
-  const inicio = INICIO_ACUMULADO_PUBLICO || iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1))
-  return { startDate: inicio, endDate: iso(fimMes) }
+  const [ano, mes] = mesSelecionado.value.split('-').map(Number)
+  return {
+    startDate: iso(new Date(ano, mes - 1, 1)),
+    endDate: iso(new Date(ano, mes, 0)),
+  }
 })
 
 const periodoTexto = computed(() =>
   `${br(filtros.value.startDate)} a ${br(filtros.value.endDate)}`
 )
+
+function trocarMes() {
+  dados.value = undefined // mostra o carregando, sem números do mês anterior
+  carregar()
+}
 
 const fontsData = computed(() =>
   dados.value === undefined ? {} : { [PROMOTORES_FONT_KEY]: dados.value }
@@ -317,6 +351,23 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
+}
+
+.publico-mes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--color-placeholder);
+}
+
+.publico-mes-select {
+  width: auto;
+  min-width: 170px;
+  padding: 6px 10px;
+  font-size: var(--font-sm);
 }
 
 .publico-conteudo {

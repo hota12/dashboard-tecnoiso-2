@@ -11,6 +11,7 @@ export const PROMOTORES_FONT_KEY =
 export const PROMOTORES_PUBLICO_URL =
   'https://domador-n8n-tecnoiso.2wdiso.easypanel.host/webhook/302c157f-583e-4d39-b30b-bc2255b12af2'
 
-// Início do "acumulado do programa" no link público (AAAA-MM-DD).
-// null = mês atual, o mesmo período padrão do painel interno.
-export const INICIO_ACUMULADO_PUBLICO = null
+// Primeiro mês que o link público deixa escolher (AAAA-MM). A lista vai dele
+// até o mês atual e abre no mês atual. O webhook público recusa qualquer outro
+// período: se mudar aqui, mude também PRIMEIRO_MES no nó "Confere senha".
+export const PRIMEIRO_MES_PUBLICO = '2026-11'
