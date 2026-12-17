@@ -83,6 +83,7 @@
         :fonts-data="fontsData"
         :fonts-loading="fontsLoading"
         :filters="filtros"
+        :rotulo-periodo="nomeMesSelecionado"
       />
     </main>
   </div>
@@ -142,6 +143,11 @@ const meses = computed(() => {
 })
 
 const mesSelecionado = ref(meses.value[0]?.chave ?? chaveMes(new Date()))
+
+const nomeMesSelecionado = computed(() => {
+  const [ano, mes] = mesSelecionado.value.split('-').map(Number)
+  return nomeMes(ano, mes)
+})
 
 // Sempre um mês inteiro: é o único período que o webhook público aceita
 const filtros = computed(() => {

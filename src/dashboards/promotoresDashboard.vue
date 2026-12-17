@@ -45,7 +45,7 @@
         <section class="panel">
           <header class="panel-head">
             <div class="panel-head-left">
-              <h3 class="panel-title"><span class="title-dot"></span> Ranking — Acumulado do programa</h3>
+              <h3 class="panel-title"><span class="title-dot"></span> Ranking — {{ rotuloPeriodo || 'Acumulado do programa' }}</h3>
               <div class="legend">
                 <span v-for="s in SEGMENTOS" :key="s.key" class="legend-item">
                   <i :style="{ background: s.cor }"></i>{{ s.legenda }}
@@ -134,7 +134,7 @@
           </div>
 
           <div class="detail-section">
-            <span class="section-label">Composição — acumulado do programa</span>
+            <span class="section-label">Composição — {{ rotuloPeriodo || 'acumulado do programa' }}</span>
             <div class="comp-list">
               <div v-for="c in COMPOSICAO" :key="c.key" class="comp-row">
                 <i class="comp-dot" :style="{ background: corDe(c.key) }"></i>
@@ -279,6 +279,9 @@ const props = defineProps({
   fontsData:    { type: Object, default: () => ({}) },
   fontsLoading: { type: Object, default: () => ({}) },
   filters:      { type: Object, default: () => ({}) },
+  // Título do período no Ranking e na Composição. Vazio = "Acumulado do
+  // programa" (painel interno); o link público passa o mês escolhido.
+  rotuloPeriodo: { type: String, default: '' },
 })
 
 // ─── Regras do programa ────────────────────────────────────────
